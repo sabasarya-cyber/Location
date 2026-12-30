@@ -1,95 +1,121 @@
 <!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<html lang="ckb" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ناردنی لۆکەیشن</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
-  .card { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,.1); text-align: center; width: 100%; max-width: 400px; }
-  h2 { color: #1a73e8; margin-bottom: 10px; }
-  p { color: #555; font-size: 14px; margin-bottom: 20px; }
-  button { background: #1a73e8; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; width: 100%; margin-bottom: 10px; transition: background .3s; }
-  button:hover { background: #1557b0; }
-  button:disabled { opacity: .6; cursor: wait; }
-  .btn-whatsapp { background: #25D366; }
-  .btn-whatsapp:hover { background: #1da851; }
-  .btn-copy { background: #6c757d; }
-  .btn-copy:hover { background: #5a6268; }
-  #result { margin-top: 20px; display: none; }
-  #status { font-weight: bold; margin-top: 10px; color: #d93025; }
-  a { color: #1a73e8; text-decoration: none; display: block; margin: 15px 0; font-weight: bold; }
+:root{color-scheme:light;--bg:#e6ede8;--card:#fff;--ink:#14302a;--muted:#546b65;--line:#c6d5ce;--pin:#c92a5b;--ok:#17734a;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c19;--card:#172a25;--ink:#e8f2ee;--muted:#a3bbb3;--line:#31493f;--pin:#e0487a;--ok:#62d39c;--warn:#f0bd55}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7}
+main{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+h1{margin:0;font-size:28px;font-weight:800}
+p{color:var(--muted);margin:4px 0 18px;font-size:14px}
+button,.btn,input{font:inherit;width:100%;border-radius:12px;padding:12px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button,.btn{cursor:pointer;font-weight:700;text-align:center;text-decoration:none;display:block}
+.primary{background:var(--pin);border-color:var(--pin);color:#fff}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+#status{margin:12px 0;font-weight:700;font-size:14px;min-height:1.7em}
+[hidden]{display:none!important}
+iframe{width:100%;height:220px;border:1px solid var(--line);border-radius:12px}
+#coords{direction:ltr;text-align:center;font-size:14px;color:var(--muted);margin:6px 0 14px}
+label{font-size:14px;font-weight:700}
+input{margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid .primary{grid-column:1/-1}
 </style>
 </head>
 <body>
-  <div class="card">
-    <h2>ناردنی لۆکەیشن</h2>
-    <p>کلیک لە دوگمەکە بکە بۆ وەرگرتنی شوێنی ئێستات و ناردنی بۆ کەسێکی تر.</p>
-    <button id="getBtn" onclick="getLocation()">وەرگرتنی لۆکەیشنەکەم</button>
-    <div id="status" role="status"></div>
-    <div id="result">
-      <a id="mapLink" href="#" target="_blank" rel="noopener">کردنەوە لە گووگڵ ماپ</a>
-      <button class="btn-whatsapp" onclick="sendWhatsApp()">ناردن بە واتسئەپ</button>
-      <button class="btn-copy" onclick="copyLink()">کۆپیکردنی لینکەکە</button>
+<main>
+  <h1>ناردنی لۆکەیشن</h1>
+  <p>شوێنی ئێستات بدۆزەرەوە و بۆ هەر کەسێک بتەوێت بینێرە. ئەم پەڕەیە شوێنەکەت هەڵناگرێت.</p>
+  <button id="get" class="primary">لۆکەیشنەکەم بدۆزەرەوە</button>
+  <div id="status" role="status"></div>
+  <section id="result" hidden>
+    <iframe id="map" title="نەخشەی شوێنەکەت"></iframe>
+    <div id="coords"></div>
+    <label for="note">نامەیەک زیاد بکە (ئارەزوومەندانە)</label>
+    <input id="note" placeholder="بۆ نموونە: لەبەر دەرگاکە چاوەڕێتم">
+    <div class="grid">
+      <button id="share" class="primary">هاوبەشی بکە</button>
+      <button id="wa">واتسئەپ</button>
+      <button id="tg">تێلیگرام</button>
+      <button id="copy">کۆپیکردن</button>
+      <a id="gmap" class="btn" target="_blank" rel="noopener">گووگڵ ماپ</a>
     </div>
-  </div>
+  </section>
+  <footer dir="ltr" style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted)">Developed by Awat Mustafa</footer>
+</main>
 <script>
-  let currentLink = "";
+const $ = id => document.getElementById(id);
+let link = "", best = null, watch = null, timer = null;
 
-  function setStatus(text, color) {
-    const s = document.getElementById("status");
-    s.style.color = color;
-    s.innerText = text;
-  }
+function status(text, tone = "muted") {
+  $("status").textContent = text;
+  $("status").style.color = `var(--${tone})`;
+}
+function stop() {
+  if (watch !== null) navigator.geolocation.clearWatch(watch);
+  clearTimeout(timer);
+  watch = null;
+  $("get").disabled = false;
+}
+function show() {
+  const { latitude: a, longitude: o, accuracy } = best;
+  const lat = a.toFixed(6), lon = o.toFixed(6), m = Math.round(accuracy);
+  link = `https://www.google.com/maps?q=${lat},${lon}`;
+  $("gmap").href = link;
+  $("coords").textContent = `${lat}, ${lon}`;
+  $("map").src = `https://www.openstreetmap.org/export/embed.html?bbox=${o-.004},${a-.003},${+o+.004},${+a+.003}&layer=mapnik&marker=${lat},${lon}`;
+  $("result").hidden = false;
+  $("get").textContent = "دووبارە بیدۆزەرەوە";
+  status(m > 100 ? `وردییەکە لاوازە (نزیکەی ${m} مەتر). لە شوێنێکی کراوە دووبارە هەوڵ بدە.`
+                 : `شوێنەکەت دۆزرایەوە (وردی: نزیکەی ${m} مەتر).`, m > 100 ? "warn" : "ok");
+}
+function finish(code) {
+  stop();
+  if (best) return show();
+  status({
+    1: "ڕێگەت نەداوە. لە ڕێکخستنەکانی وێبگەڕ ڕێگە بە لۆکەیشن بدە و دووبارە هەوڵ بدە.",
+    2: "شوێنەکەت نەدۆزرایەوە. GPS هەڵبکە و دووبارە هەوڵ بدە.",
+    3: "کاتەکە تەواو بوو. دووبارە هەوڵ بدە."
+  }[code] || "هەڵەیەک ڕوویدا. دووبارە هەوڵ بدە.", "pin");
+}
+$("get").onclick = () => {
+  if (!navigator.geolocation) return status("ئەم وێبگەڕە پشتگیری لە لۆکەیشن ناکات.", "pin");
+  stop();
+  best = null; link = "";
+  $("result").hidden = true;
+  $("get").disabled = true;
+  status("شوێنەکەت دەدۆزرێتەوە...");
+  watch = navigator.geolocation.watchPosition(pos => {
+    if (!best || pos.coords.accuracy < best.accuracy) best = pos.coords;
+    if (best.accuracy <= 25) finish();
+    else status(`وردی باشتر دەکرێت... (${Math.round(best.accuracy)} مەتر)`);
+  }, err => { if (err.code === 1 || !best) finish(err.code); },
+  { enableHighAccuracy: true, maximumAge: 0 });
+  // دوای ١٥ چرکە باشترین ئەنجام بەکاردێت
+  timer = setTimeout(() => finish(3), 15000);
+};
 
-  function getLocation() {
-    if (!navigator.geolocation) {
-      setStatus("ئەم وێبگەڕە پشتگیری لە لۆکەیشن ناکات.", "#d93025");
-      return;
-    }
-    currentLink = "";
-    document.getElementById("result").style.display = "none";
-    document.getElementById("getBtn").disabled = true;
-    setStatus("تکایە چاوەڕێ بکە، لۆکەیشن وەردەگیرێت...", "#1a73e8");
-    navigator.geolocation.getCurrentPosition(showPosition, showError, {
-      enableHighAccuracy: true, timeout: 15000, maximumAge: 0
-    });
-  }
-
-  function showPosition(position) {
-    const { latitude, longitude, accuracy } = position.coords;
-    currentLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
-    document.getElementById("getBtn").disabled = false;
-    setStatus(`لۆکەیشنەکەت دۆزرایەوە! (وردی: نزیکەی ${Math.round(accuracy)} مەتر)`, "#1e7e34");
-    document.getElementById("mapLink").href = currentLink;
-    document.getElementById("result").style.display = "block";
-  }
-
-  function showError(error) {
-    document.getElementById("getBtn").disabled = false;
-    const messages = {
-      1: "ڕێگەپێدانی لۆکەیشنت ڕەتکردووەتەوە. تکایە لە ڕێکخستنەکان ڕێگەی پێ بدە.",
-      2: "زانیاری لۆکەیشن لەبەردەست نییە.",
-      3: "کاتی وەرگرتنی لۆکەیشن تەواو بوو. دووبارە هەوڵ بدە."
-    };
-    setStatus(messages[error.code] || "هەڵەیەکی نەزانراو ڕوویدا.", "#d93025");
-  }
-
-  function sendWhatsApp() {
-    if (!currentLink) return;
-    const message = encodeURIComponent("سڵاو، ئەمە لۆکەیشنی ئێستامە:\n" + currentLink);
-    window.open(`https://wa.me/?text=${message}`, "_blank");
-  }
-
-  function copyLink() {
-    if (!currentLink) return;
-    const fallback = () => prompt("لینکەکە کۆپی بکە:", currentLink);
-    if (!navigator.clipboard) return fallback();
-    navigator.clipboard.writeText(currentLink)
-      .then(() => alert("لینکەکە کۆپی کرا!"))
-      .catch(fallback);
-  }
+const message = () => $("note").value.trim() || "سڵاو، ئەمە لۆکەیشنی ئێستامە:";
+const full = () => `${message()}\n${link}`;
+const open = url => window.open(url, "_blank", "noopener");
+async function copy() {
+  try { await navigator.clipboard.writeText(full()); status("کۆپی کرا.", "ok"); }
+  catch { prompt("لینکەکە کۆپی بکە:", link); }
+}
+$("wa").onclick = () => open(`https://wa.me/?text=${encodeURIComponent(full())}`);
+$("tg").onclick = () => open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(message())}`);
+$("copy").onclick = copy;
+$("share").onclick = async () => {
+  if (!navigator.share) return copy();
+  try { await navigator.share({ text: full() }); }
+  catch (e) { if (e.name !== "AbortError") copy(); }
+};
 </script>
 </body>
 </html>
