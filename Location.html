@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ناردنی لۆکەیشن</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+  .card { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,.1); text-align: center; width: 100%; max-width: 400px; }
+  h2 { color: #1a73e8; margin-bottom: 10px; }
+  p { color: #555; font-size: 14px; margin-bottom: 20px; }
+  button { background: #1a73e8; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; width: 100%; margin-bottom: 10px; transition: background .3s; }
+  button:hover { background: #1557b0; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .btn-whatsapp { background: #25D366; }
+  .btn-whatsapp:hover { background: #1da851; }
+  .btn-copy { background: #6c757d; }
+  .btn-copy:hover { background: #5a6268; }
+  #result { margin-top: 20px; display: none; }
+  #status { font-weight: bold; margin-top: 10px; color: #d93025; }
+  a { color: #1a73e8; text-decoration: none; display: block; margin: 15px 0; font-weight: bold; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>ناردنی لۆکەیشن</h2>
+    <p>کلیک لە دوگمەکە بکە بۆ وەرگرتنی شوێنی ئێستات و ناردنی بۆ کەسێکی تر.</p>
+    <button id="getBtn" onclick="getLocation()">وەرگرتنی لۆکەیشنەکەم</button>
+    <div id="status" role="status"></div>
+    <div id="result">
+      <a id="mapLink" href="#" target="_blank" rel="noopener">کردنەوە لە گووگڵ ماپ</a>
+      <button class="btn-whatsapp" onclick="sendWhatsApp()">ناردن بە واتسئەپ</button>
+      <button class="btn-copy" onclick="copyLink()">کۆپیکردنی لینکەکە</button>
+    </div>
+  </div>
+<script>
+  let currentLink = "";
+
+  function setStatus(text, color) {
+    const s = document.getElementById("status");
+    s.style.color = color;
+    s.innerText = text;
+  }
+
+  function getLocation() {
+    if (!navigator.geolocation) {
+      setStatus("ئەم وێبگەڕە پشتگیری لە لۆکەیشن ناکات.", "#d93025");
+      return;
+    }
+    currentLink = "";
+    document.getElementById("result").style.display = "none";
+    document.getElementById("getBtn").disabled = true;
+    setStatus("تکایە چاوەڕێ بکە، لۆکەیشن وەردەگیرێت...", "#1a73e8");
+    navigator.geolocation.getCurrentPosition(showPosition, showError, {
+      enableHighAccuracy: true, timeout: 15000, maximumAge: 0
+    });
+  }
+
+  function showPosition(position) {
+    const { latitude, longitude, accuracy } = position.coords;
+    currentLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
+    document.getElementById("getBtn").disabled = false;
+    setStatus(`لۆکەیشنەکەت دۆزرایەوە! (وردی: نزیکەی ${Math.round(accuracy)} مەتر)`, "#1e7e34");
+    document.getElementById("mapLink").href = currentLink;
+    document.getElementById("result").style.display = "block";
+  }
+
+  function showError(error) {
+    document.getElementById("getBtn").disabled = false;
+    const messages = {
+      1: "ڕێگەپێدانی لۆکەیشنت ڕەتکردووەتەوە. تکایە لە ڕێکخستنەکان ڕێگەی پێ بدە.",
+      2: "زانیاری لۆکەیشن لەبەردەست نییە.",
+      3: "کاتی وەرگرتنی لۆکەیشن تەواو بوو. دووبارە هەوڵ بدە."
+    };
+    setStatus(messages[error.code] || "هەڵەیەکی نەزانراو ڕوویدا.", "#d93025");
+  }
+
+  function sendWhatsApp() {
+    if (!currentLink) return;
+    const message = encodeURIComponent("سڵاو، ئەمە لۆکەیشنی ئێستامە:\n" + currentLink);
+    window.open(`https://wa.me/?text=${message}`, "_blank");
+  }
+
+  function copyLink() {
+    if (!currentLink) return;
+    const fallback = () => prompt("لینکەکە کۆپی بکە:", currentLink);
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(currentLink)
+      .then(() => alert("لینکەکە کۆپی کرا!"))
+      .catch(fallback);
+  }
+</script>
+</body>
+</html>
